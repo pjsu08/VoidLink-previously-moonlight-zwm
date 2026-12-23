@@ -8151,7 +8151,7 @@ private struct DirectMouseUDPSettingsCard: View {
     @AppStorage(DirectMouseUdpHostOverrideDefaultsKey) private var hostOverride: String = ""
     @AppStorage(DirectMouseUdpTokenDefaultsKey) private var tokenHex: String = ""
     @AppStorage(DirectMouseUdpSensitivityDefaultsKey) private var sensitivity: Double = 1.0
-    @State private var portText: String = ""
+    @SwiftUI.State private var portText: String = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
