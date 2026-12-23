@@ -6898,6 +6898,12 @@ private struct SettingsRootView: View {
                                             controlContainerWidth: controlContainerWidth,
                                             participatesInControllerNavigation: descriptor.itemsParticipateInControllerNavigation
                                         )
+                                        #if !os(tvOS)
+                                        if descriptor.id == .peripherals {
+                                            DirectMouseUDPSettingsCard()
+                                                .padding(.top, 8)
+                                        }
+                                        #endif
                                     }
                                 }
                             }
@@ -8136,3 +8142,107 @@ extension SettingsViewController {
 #endif
     }
 }
+
+#if !os(tvOS)
+@available(iOS 14.0, *)
+private struct DirectMouseUDPSettingsCard: View {
+    @AppStorage(DirectMouseUdpEnabledDefaultsKey) private var enabled: Bool = false
+    @AppStorage(DirectMouseUdpPortDefaultsKey) private var port: Int = 48910
+    @AppStorage(DirectMouseUdpHostOverrideDefaultsKey) private var hostOverride: String = ""
+    @AppStorage(DirectMouseUdpTokenDefaultsKey) private var tokenHex: String = ""
+    @AppStorage(DirectMouseUdpSensitivityDefaultsKey) private var sensitivity: Double = 1.0
+    @State private var portText: String = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $enabled) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Direct Mouse UDP (USB/IP Sidechannel)")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text("Send BT / 2.4GHz GCMouse input over Tailscale UDP to voidmouse-hostd")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            if enabled {
+                Divider()
+
+                HStack {
+                    Text("UDP Port")
+                        .font(.system(size: 14))
+                    Spacer()
+                    TextField("48910", text: $portText)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 96)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(Color.primary.opacity(0.08))
+                        .cornerRadius(6)
+                        .onChange(of: portText) { newValue in
+                            let digits = newValue.filter { $0.isNumber }
+                            if digits != newValue {
+                                portText = digits
+                            }
+                            if let parsed = Int(digits), parsed >= 1 && parsed <= 65535 {
+                                port = parsed
+                            }
+                        }
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Session Token (16 Hex)")
+                        .font(.system(size: 14))
+                    TextField("0123456789abcdef", text: $tokenHex)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                        .font(.system(size: 13, design: .monospaced))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .background(Color.primary.opacity(0.08))
+                        .cornerRadius(6)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Host IP Override (Optional)")
+                        .font(.system(size: 14))
+                    TextField("Auto: Stream Host", text: $hostOverride)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                        .font(.system(size: 13, design: .monospaced))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .background(Color.primary.opacity(0.08))
+                        .cornerRadius(6)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Direct Mouse Sensitivity")
+                            .font(.system(size: 14))
+                        Spacer()
+                        Text(String(format: "%.2fx", sensitivity))
+                            .font(.system(size: 13, design: .monospaced))
+                            .foregroundColor(.secondary)
+                    }
+                    Slider(value: $sensitivity, in: 0.2...3.0, step: 0.05)
+                }
+
+                Text("Keep \"Local Mouse Cursor\" set to Captured for unbounded FPS relative movement. Standard Moonlight mouse packets are automatically suppressed while active.")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding(12)
+        .background(Color.primary.opacity(0.05))
+        .cornerRadius(10)
+        .onAppear {
+            if port < 1 || port > 65535 {
+                port = 48910
+            }
+            portText = String(port)
+        }
+    }
+}
+#endif

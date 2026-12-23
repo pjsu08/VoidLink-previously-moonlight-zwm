@@ -16,6 +16,7 @@
 #import "StreamManager.h"
 #import "SceneDelegate.h"
 #import "ControllerSupport.h"
+#import "DirectMouseUDPSender.h"
 #import "AppDelegate.h"
 #import "TemporaryHost.h"
 #import "TemporaryApp.h"
@@ -1909,6 +1910,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
         [self reloadAirPlayConfig];
         [_streamView cleanUp];
         _streamView = nil;
+        [[DirectMouseUDPSender shared] stopAndReleaseAll];
         [_controllerSupport cleanup];
 
         [UIApplication sharedApplication].idleTimerDisabled = NO;
@@ -2263,6 +2265,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
     PublicUtils.appDidEnterBackground = true;
     
     NSLog(@"applicationWillResignActive %f", CACurrentMediaTime());
+    [[DirectMouseUDPSender shared] stopAndReleaseAll];
     [_streamView saveStreamingGameProfileChanges];
 
 #if !TARGET_OS_TV
@@ -2281,6 +2284,9 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
     [Connection resetSysAudioPlaybackCooldown];
     appDidEnterBackgroundWithoutPip = false;
     PublicUtils.appDidEnterBackground = false;
+    if (_streamConfig.host != nil) {
+        [[DirectMouseUDPSender shared] configureFromDefaultsWithStreamHost:_streamConfig.host];
+    }
     
     if(!PublicUtils.isIPhone){
         for(OnScreenWidgetView* widget in OnScreenWidgetView.mapping.allValues){
@@ -2432,6 +2438,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
         // [self->_streamView showOnScreenControls];
         
         [self->_controllerSupport connectionEstablished];
+        [[DirectMouseUDPSender shared] configureFromDefaultsWithStreamHost:self.streamConfig.host];
 #if !TARGET_OS_TV
         [FoundationClipboardUI attachToStreamViewController:self];
         self->_streamConnected = YES;
@@ -2451,6 +2458,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
 }
 
 - (void)connectionTerminated:(int)errorCode {
+    [[DirectMouseUDPSender shared] stopAndReleaseAll];
 #if !TARGET_OS_TV
     dispatch_async(dispatch_get_main_queue(), ^{
         [self dismissStreamWidgetTipsWithEndingSession:YES];
