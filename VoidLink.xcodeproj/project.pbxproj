@@ -210,6 +210,7 @@
 		A70100000000000000000060 /* GameSirG8MFiRumbler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76B00022FFCC00100000002 /* GameSirG8MFiRumbler.swift */; };
 		A70100000000000000000061 /* KishiV3ProXLRumbler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76B00022FFCC00100000002 /* KishiV3ProXLRumbler.swift */; };
 		A70100000000000000000062 /* ControllerSupport.m in Sources */ = {isa = PBXBuildFile; fileRef = FB89460B19F646E200339C8A /* ControllerSupport.m */; };
+		DM0100000000000000000003 /* DirectMouseUDPSender.m in Sources */ = {isa = PBXBuildFile; fileRef = DM0100000000000000000002 /* DirectMouseUDPSender.m */; };
 		A70100000000000000000063 /* AppAssetResponse.m in Sources */ = {isa = PBXBuildFile; fileRef = FB9AFD3C1A7E111600872C98 /* AppAssetResponse.m */; };
 		A70100000000000000000064 /* AboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1888C1912E24C33100108730 /* AboutViewController.swift */; };
 		A70100000000000000000065 /* DataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD349611A0089F6002D2A60 /* DataManager.swift */; };
@@ -311,6 +312,7 @@
 		FB89462819F646E200339C8A /* CryptoManager.m in Sources */ = {isa = PBXBuildFile; fileRef = FB89460619F646E200339C8A /* CryptoManager.m */; };
 		FB89462919F646E200339C8A /* mkcert.c in Sources */ = {isa = PBXBuildFile; fileRef = FB89460719F646E200339C8A /* mkcert.c */; };
 		FB89462A19F646E200339C8A /* ControllerSupport.m in Sources */ = {isa = PBXBuildFile; fileRef = FB89460B19F646E200339C8A /* ControllerSupport.m */; };
+		DM0100000000000000000004 /* DirectMouseUDPSender.m in Sources */ = {isa = PBXBuildFile; fileRef = DM0100000000000000000002 /* DirectMouseUDPSender.m */; };
 		FB89462B19F646E200339C8A /* StreamView.m in Sources */ = {isa = PBXBuildFile; fileRef = FB89460D19F646E200339C8A /* StreamView.m */; };
 		FB89462C19F646E200339C8A /* HttpManager.m in Sources */ = {isa = PBXBuildFile; fileRef = FB89461019F646E200339C8A /* HttpManager.m */; };
 		FB89462D19F646E200339C8A /* MDNSManager.m in Sources */ = {isa = PBXBuildFile; fileRef = FB89461219F646E200339C8A /* MDNSManager.m */; };
@@ -622,6 +624,8 @@
 		FB89460819F646E200339C8A /* mkcert.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mkcert.h; sourceTree = "<group>"; };
 		FB89460A19F646E200339C8A /* ControllerSupport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ControllerSupport.h; sourceTree = "<group>"; };
 		FB89460B19F646E200339C8A /* ControllerSupport.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ControllerSupport.m; sourceTree = "<group>"; };
+		DM0100000000000000000001 /* DirectMouseUDPSender.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DirectMouseUDPSender.h; sourceTree = "<group>"; };
+		DM0100000000000000000002 /* DirectMouseUDPSender.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DirectMouseUDPSender.m; sourceTree = "<group>"; };
 		FB89460C19F646E200339C8A /* StreamView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = StreamView.h; sourceTree = "<group>"; };
 		FB89460D19F646E200339C8A /* StreamView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = StreamView.m; sourceTree = "<group>"; };
 		FB89460F19F646E200339C8A /* HttpManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HttpManager.h; sourceTree = "<group>"; };
@@ -1058,6 +1062,8 @@
 				B76B00022FFCC00100000002 /* KishiV3ProXLRumbler.swift */,
 				FB89460A19F646E200339C8A /* ControllerSupport.h */,
 				FB89460B19F646E200339C8A /* ControllerSupport.m */,
+				DM0100000000000000000001 /* DirectMouseUDPSender.h */,
+				DM0100000000000000000002 /* DirectMouseUDPSender.m */,
 				FB89460C19F646E200339C8A /* StreamView.h */,
 				FB89460D19F646E200339C8A /* StreamView.m */,
 				843CC7EE2C1E757D00BBC475 /* NativeTouchPointer.h */,
@@ -1655,6 +1661,7 @@
 				A70100000000000000000060 /* GameSirG8MFiRumbler.swift in Sources */,
 				A70100000000000000000061 /* KishiV3ProXLRumbler.swift in Sources */,
 				A70100000000000000000062 /* ControllerSupport.m in Sources */,
+				DM0100000000000000000003 /* DirectMouseUDPSender.m in Sources */,
 				A70100000000000000000063 /* AppAssetResponse.m in Sources */,
 				A70100000000000000000064 /* AboutViewController.swift in Sources */,
 				A70100000000000000000065 /* DataManager.swift in Sources */,
@@ -1815,6 +1822,7 @@
 				A76B00032FFCC00100000003 /* GameSirG8MFiRumbler.swift in Sources */,
 				B76B00032FFCC00100000003 /* KishiV3ProXLRumbler.swift in Sources */,
 				FB89462A19F646E200339C8A /* ControllerSupport.m in Sources */,
+				DM0100000000000000000004 /* DirectMouseUDPSender.m in Sources */,
 				FB9AFD3D1A7E111600872C98 /* AppAssetResponse.m in Sources */,
 				1888C1922E24C33100108730 /* AboutViewController.swift in Sources */,
 				FBD349621A0089F6002D2A60 /* DataManager.swift in Sources */,
