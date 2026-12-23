@@ -18,6 +18,7 @@
 #import "SceneDelegate.h"
 #import "Connection.h"
 #import "ControllerSupport.h"
+#import "DirectMouseUDPSender.h"
 #import "OnScreenControls.h"
 #import "NativeTouchPointer.h"
 #import "OnScreenButtonState.h"
