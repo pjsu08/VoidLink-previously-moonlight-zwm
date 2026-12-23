@@ -18,6 +18,13 @@ let CursorInertiaDecelerationDefaultsKey = "touchpadCursorInertiaDeceleration"
 let CursorInertiaDecelerationDefault: Float = 5.0
 let PortraitStreamOffsetDefaultsKey = "portraitStreamVerticalOffset"
 
+// Direct Mouse UDP (USB/IP sidechannel) settings stored in UserDefaults.
+let DirectMouseUdpEnabledDefaultsKey = "directMouseUdpEnabled"
+let DirectMouseUdpPortDefaultsKey = "directMouseUdpPort"
+let DirectMouseUdpHostOverrideDefaultsKey = "directMouseUdpHostOverride"
+let DirectMouseUdpTokenDefaultsKey = "directMouseUdpToken"
+let DirectMouseUdpSensitivityDefaultsKey = "directMouseUdpSensitivity"
+
 // Keep raw values stable for existing persisted codec preferences.
 @objc enum TemporarySettingsCodecPreference: Int {
     case auto = 0
