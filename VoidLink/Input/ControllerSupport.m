@@ -10,6 +10,7 @@
 //
 
 #import "ControllerSupport.h"
+#import "DirectMouseUDPSender.h"
 #import "OnScreenControls.h"
 #import "VoidController.h"
 #import "VoidLink-Swift.h"
@@ -1623,22 +1624,34 @@ double rc_expo(double x, double expo) {
 
 -(void) registerMouseCallbacks:(GCMouse*) mouse API_AVAILABLE(ios(14.0)) {
     if (_captureMouse){
+        __block CFTimeInterval lastPointerLockCheck = 0;
         mouse.mouseInput.mouseMovedHandler = ^(GCMouseInput * _Nonnull mouse, float deltaX, float deltaY) {
 #if !TARGET_OS_TV
-            dispatch_async(dispatch_get_main_queue(), ^{
-                BOOL locked = StreamFrameViewController.sharedInstance.streamView.window.windowScene.pointerLockState.locked;
-                if(!locked) [StreamFrameViewController.sharedInstance setNeedsUpdateOfPrefersPointerLocked];
-            });
+            CFTimeInterval now = CACurrentMediaTime();
+            if (now - lastPointerLockCheck >= 0.5) {
+                lastPointerLockCheck = now;
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    BOOL locked = StreamFrameViewController.sharedInstance.streamView.window.windowScene.pointerLockState.locked;
+                    if(!locked) [StreamFrameViewController.sharedInstance setNeedsUpdateOfPrefersPointerLocked];
+                });
+            }
 #endif
-            self->accumulatedDeltaX += deltaX / MOUSE_SPEED_DIVISOR;
-            self->accumulatedDeltaY += -deltaY / MOUSE_SPEED_DIVISOR;
-            
+            DirectMouseUDPSender *directSender = [DirectMouseUDPSender shared];
+            BOOL useDirectUdp = directSender.isActive;
+            float scale = useDirectUdp ? directSender.sensitivity : 1.0f;
+            self->accumulatedDeltaX += (deltaX / MOUSE_SPEED_DIVISOR) * scale;
+            self->accumulatedDeltaY += (-deltaY / MOUSE_SPEED_DIVISOR) * scale;
+
             short truncatedDeltaX = (short)self->accumulatedDeltaX;
             short truncatedDeltaY = (short)self->accumulatedDeltaY;
-            
+
             if (truncatedDeltaX != 0 || truncatedDeltaY != 0) {
-                LiSendMouseMoveEvent(truncatedDeltaX, truncatedDeltaY);
-                
+                if (useDirectUdp) {
+                    [directSender sendRelativeDeltaX:truncatedDeltaX deltaY:truncatedDeltaY];
+                } else {
+                    LiSendMouseMoveEvent(truncatedDeltaX, truncatedDeltaY);
+                }
+
                 self->accumulatedDeltaX -= truncatedDeltaX;
                 self->accumulatedDeltaY -= truncatedDeltaY;
             }
@@ -1647,26 +1660,45 @@ double rc_expo(double x, double expo) {
         mouse.mouseInput.mouseMovedHandler = nil;
     }
 
-    
     mouse.mouseInput.leftButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+        if ([DirectMouseUDPSender shared].isActive) {
+            [[DirectMouseUDPSender shared] sendButtonBit:DIRECT_MOUSE_BTN_LEFT pressed:pressed];
+        } else {
+            LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+        }
     };
     mouse.mouseInput.middleButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_MIDDLE);
+        if ([DirectMouseUDPSender shared].isActive) {
+            [[DirectMouseUDPSender shared] sendButtonBit:DIRECT_MOUSE_BTN_MIDDLE pressed:pressed];
+        } else {
+            LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_MIDDLE);
+        }
     };
     mouse.mouseInput.rightButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+        if ([DirectMouseUDPSender shared].isActive) {
+            [[DirectMouseUDPSender shared] sendButtonBit:DIRECT_MOUSE_BTN_RIGHT pressed:pressed];
+        } else {
+            LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+        }
     };
-    
+
     if (mouse.mouseInput.auxiliaryButtons != nil) {
         if (mouse.mouseInput.auxiliaryButtons.count >= 1) {
             mouse.mouseInput.auxiliaryButtons[0].pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-                LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_X1);
+                if ([DirectMouseUDPSender shared].isActive) {
+                    [[DirectMouseUDPSender shared] sendButtonBit:DIRECT_MOUSE_BTN_X1 pressed:pressed];
+                } else {
+                    LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_X1);
+                }
             };
         }
         if (mouse.mouseInput.auxiliaryButtons.count >= 2) {
             mouse.mouseInput.auxiliaryButtons[1].pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-                LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_X2);
+                if ([DirectMouseUDPSender shared].isActive) {
+                    [[DirectMouseUDPSender shared] sendButtonBit:DIRECT_MOUSE_BTN_X2 pressed:pressed];
+                } else {
+                    LiSendMouseButtonEvent(pressed ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_X2);
+                }
             };
         }
     }

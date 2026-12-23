@@ -16,6 +16,7 @@
 #import "TemporaryApp.h"
 #import "Plot.h"
 #import "ControllerSupport.h"
+#import "DirectMouseUDPSender.h"
 #import "KeyboardSupport.h"
 #import "VoidLink-Swift.h"
 #import "NativeTouchPointer.h"
@@ -2101,17 +2102,37 @@ static CGFloat previousRollAngle = 0;
         short translationDeltaY = ((currentScrollTranslation.y - lastScrollTranslation.y) / self.bounds.size.height) * translationMultiplier;
         if(settings.reverseMouseWheelDirection) translationDeltaY = - translationDeltaY;
         if (translationDeltaY != 0) {
-            LiSendHighResScrollEvent(translationDeltaY);
-            lastScrollTranslation = currentScrollTranslation;
+            if ([DirectMouseUDPSender shared].isActive) {
+                int step = translationDeltaY / 120;
+                if (step != 0) {
+                    if (step > 127) step = 127;
+                    if (step < -127) step = -127;
+                    [[DirectMouseUDPSender shared] sendScrollVertical:(int8_t)step horizontal:0];
+                    lastScrollTranslation = currentScrollTranslation;
+                }
+            } else {
+                LiSendHighResScrollEvent(translationDeltaY);
+                lastScrollTranslation = currentScrollTranslation;
+            }
         }
     }
 
     {
         short translationDeltaX = ((currentScrollTranslation.x - lastScrollTranslation.x) / self.bounds.size.width) * translationMultiplier;
         if (translationDeltaX != 0) {
-            // Direction is reversed from vertical scrolling
-            LiSendHighResHScrollEvent(-translationDeltaX);
-            lastScrollTranslation = currentScrollTranslation;
+            if ([DirectMouseUDPSender shared].isActive) {
+                int step = (-translationDeltaX) / 120;
+                if (step != 0) {
+                    if (step > 127) step = 127;
+                    if (step < -127) step = -127;
+                    [[DirectMouseUDPSender shared] sendScrollVertical:0 horizontal:(int8_t)step];
+                    lastScrollTranslation = currentScrollTranslation;
+                }
+            } else {
+                // Direction is reversed from vertical scrolling
+                LiSendHighResHScrollEvent(-translationDeltaX);
+                lastScrollTranslation = currentScrollTranslation;
+            }
         }
     }
 }
@@ -2137,7 +2158,12 @@ static CGFloat previousRollAngle = 0;
         short translationDeltaY = currentScrollTranslation.y - lastScrollTranslation.y;
         if(settings.reverseMouseWheelDirection) translationDeltaY = - translationDeltaY;
         if (translationDeltaY != 0) {
-            LiSendScrollEvent(translationDeltaY > 0 ? 1 : -1);
+            int8_t dir = translationDeltaY > 0 ? 1 : -1;
+            if ([DirectMouseUDPSender shared].isActive) {
+                [[DirectMouseUDPSender shared] sendScrollVertical:dir horizontal:0];
+            } else {
+                LiSendScrollEvent(dir);
+            }
         }
     }
 
@@ -2145,7 +2171,12 @@ static CGFloat previousRollAngle = 0;
         short translationDeltaX = currentScrollTranslation.x - lastScrollTranslation.x;
         if (translationDeltaX != 0) {
             // Direction is reversed from vertical scrolling
-            LiSendHScrollEvent(translationDeltaX < 0 ? 1 : -1);
+            int8_t dir = translationDeltaX < 0 ? 1 : -1;
+            if ([DirectMouseUDPSender shared].isActive) {
+                [[DirectMouseUDPSender shared] sendScrollVertical:0 horizontal:dir];
+            } else {
+                LiSendHScrollEvent(dir);
+            }
         }
     }
     
@@ -2295,7 +2326,11 @@ static CGFloat previousRollAngle = 0;
 }
 
 - (void)wheelDidScrollWithIdentifier:(NSUUID * _Nonnull)identifier deltaZ:(int8_t)deltaZ {
-    LiSendScrollEvent(deltaZ);
+    if ([DirectMouseUDPSender shared].isActive) {
+        [[DirectMouseUDPSender shared] sendScrollVertical:deltaZ horizontal:0];
+    } else {
+        LiSendScrollEvent(deltaZ);
+    }
 }
 
 - (void)alterAbsTouchDragWith:(int32_t)mouseButton{
